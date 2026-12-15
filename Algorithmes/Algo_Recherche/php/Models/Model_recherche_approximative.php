@@ -60,7 +60,7 @@ class Model_recherche_approximative {
             $resultat[] = $provisoire;
         }
 
-        return $this->data = [$entete, $resultat];
+        return [$entete, $resultat];
     }
 
 
@@ -68,17 +68,13 @@ class Model_recherche_approximative {
     private function filtrerLevenshtein($donnees, $mot, $colonne){
 
         $indice = array_search($colonne, $donnees[0]);
-
         $mot = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $mot));
-
-        $tolerance = mb_strlen($mot)/4;
-
+        $tolerance = intdiv(mb_strlen($mot), 4);
         $resultats = [];
 
         foreach ($donnees[1] as $ligne){
 
             $nom = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $ligne[$indice]));
-
             $distance = levenshtein($nom, $mot);
 
             if ($distance <= $tolerance){
@@ -89,13 +85,26 @@ class Model_recherche_approximative {
             }
         }
 
-        usort($resultats, function($a, $b){
-            return $a['distance'] <=> $b['distance'];
-        });
+        for ($i = 0; $i < count($resultats); $i++) {
 
-        $donnees[1] = array_column($resultats, 'ligne');
+            for ($j = $i + 1; $j < count($resultats); $j++) {
 
-        return $donnees;
+                if ($resultats[$i]['distance'] > $resultats[$j]['distance']) {
+
+                    $temporaire = $resultats[$i];
+                    $resultats[$i] = $resultats[$j];
+                    $resultats[$j] = $temporaire;
+                }
+            }
+        }
+
+        $donnees[1] = [];
+
+        foreach ($resultats as $resultat) {
+            $donnees[1][] = $resultat['ligne'];
+        }
+
+        return $this->data = $donnees;
     }
 
 

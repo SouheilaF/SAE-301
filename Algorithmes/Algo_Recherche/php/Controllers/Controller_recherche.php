@@ -32,7 +32,7 @@ class Controller_recherche extends Controller {
             $methode = "recherche" . $filtre;
             $data['resultat'] = $m->$methode($mot);
         }
-        $this->render('recherche', $data);
+        $this->render('recherche_resultats', $data);
     }
 }
 

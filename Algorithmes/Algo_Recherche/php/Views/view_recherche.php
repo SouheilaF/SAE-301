@@ -26,14 +26,6 @@ require_once __DIR__ . '/view_debut.php';
 
 </form>
 
-
-
-<?php require_once __DIR__ . '/../Utils/afficher_requete.php'; 
-echo conversion_tableau($resultat);
-?>
-
-
-
 <?php
 require_once __DIR__ . '/view_fin.php';
 ?>

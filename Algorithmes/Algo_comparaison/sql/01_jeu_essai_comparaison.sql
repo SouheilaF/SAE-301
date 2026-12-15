@@ -2,6 +2,7 @@
 -- Jeu d'essai autonome pour l'algorithme de comparaison CineTrackers.
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS unaccent;
 
 CREATE TABLE personnes (
     id_personne VARCHAR PRIMARY KEY,

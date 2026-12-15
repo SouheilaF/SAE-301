@@ -1,6 +1,7 @@
 -- Jeu d'essai autonome pour l'algorithme de recherche approximative CineTrackers
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS unaccent;
 
 DROP TABLE IF EXISTS ADAPTATION_INTERNATIONALE CASCADE;
 DROP TABLE IF EXISTS OEUVRE CASCADE;
