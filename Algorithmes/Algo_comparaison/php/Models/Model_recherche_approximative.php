@@ -1,3 +1,4 @@
+
 <?php
 
 class Model_recherche_approximative {
@@ -6,13 +7,16 @@ class Model_recherche_approximative {
     private static $connexion = null;
     private $data;
 
-    private function __construct() {
+
+    private function __construct(){
 
         $this->bd = new PDO("pgsql:host=localhost; dbname=test_cinetrackers", "postgres", "Test");
         $this->bd->query("SET NAMES 'utf8'");
         $this->bd->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     }
+
+
 
     public static function getModel(){
         
@@ -23,9 +27,13 @@ class Model_recherche_approximative {
 
     }
 
+
+
     public function getData(){
         return $this->data;
     }
+
+
 
     public function executionRequete ($r, $parametre = []){
 
@@ -52,61 +60,116 @@ class Model_recherche_approximative {
             $resultat[] = $provisoire;
         }
 
-        return $this->data = [$entete, $resultat];
-
-
+        return [$entete, $resultat];
     }
+
+
+
+    private function filtrerLevenshtein($donnees, $mot, $colonne){
+
+        $indice = array_search($colonne, $donnees[0]);
+        $mot = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $mot));
+        $tolerance = intdiv(mb_strlen($mot), 4);
+        $resultats = [];
+
+        foreach ($donnees[1] as $ligne){
+
+            $nom = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $ligne[$indice]));
+            $distance = levenshtein($nom, $mot);
+
+            if ($distance <= $tolerance){
+                $resultats[] = [
+                    'ligne' => $ligne,
+                    'distance' => $distance
+                ];
+            }
+        }
+
+        for ($i = 0; $i < count($resultats); $i++) {
+
+            for ($j = $i + 1; $j < count($resultats); $j++) {
+
+                if ($resultats[$i]['distance'] > $resultats[$j]['distance']) {
+
+                    $temporaire = $resultats[$i];
+                    $resultats[$i] = $resultats[$j];
+                    $resultats[$j] = $temporaire;
+                }
+            }
+        }
+
+        $donnees[1] = [];
+
+        foreach ($resultats as $resultat) {
+            $donnees[1][] = $resultat['ligne'];
+        }
+
+        return $this->data = $donnees;
+    }
+
+
 
     public function recherchePersonne($param){
 
-        $requete = 'SELECT DISTINCT *, similarity(nom_complet, :mot) AS score
+        $requete = "SELECT DISTINCT *,
+                    similarity(LOWER(unaccent(nom_complet)), LOWER(unaccent(:mot))) AS score
             FROM personnes
-            WHERE nom_complet % :mot
-            ORDER BY score DESC';
+            WHERE LOWER(unaccent(nom_complet)) % LOWER(unaccent(:mot))
+            ORDER BY score DESC";
 
-        $parametre = [':mot', $param];
+        $parametre = [":mot", $param];
 
-        return $this->executionRequete($requete, $parametre);
+        $donnees = $this->executionRequete($requete, $parametre);
+
+        return $this->filtrerLevenshtein($donnees, $param, 'nom_complet');
     }
+
+
 
     public function rechercheOeuvre($param){
 
-        $requete = 'SELECT DISTINCT o.id_titre, 
+        $requete = "SELECT DISTINCT o.id_titre, 
                                     o.titre_original, 
                                     t.nom_type, 
                                     o.date_sortie, 
                                     o.date_fin, 
                                     o.est_adulte, 
                                     o.duree, 
-                                    similarity(titre_original, :mot) AS score
+                                    similarity(LOWER(unaccent(titre_original)), LOWER(unaccent(:mot))) AS score
             FROM oeuvre o
             JOIN type_oeuvre t USING (id_type)
-            WHERE titre_original % :mot
-            ORDER BY score DESC';
+            WHERE LOWER(unaccent(titre_original)) % LOWER(unaccent(:mot))
+            ORDER BY score DESC";
 
-        $parametre = [':mot', $param];
+        $parametre = [":mot", $param];
 
-        return $this->executionRequete($requete, $parametre);
+        $donnees = $this->executionRequete($requete, $parametre);
+
+        return $this->filtrerLevenshtein($donnees, $param, 'titre_original');
     }
+
+
 
     public function rechercheAdaptation($param){
 
-        $requete = 'SELECT DISTINCT o.id_titre, 
+        $requete = "SELECT DISTINCT o.id_titre, 
                                     o.titre_original,
                                     a.titre_adapte, 
                                     p.nom_pays, 
                                     l.nom_langue, 
-                                    similarity(titre_adapte, :mot) AS score
+                                    similarity(LOWER(unaccent(titre_adapte)), LOWER(unaccent(:mot))) AS score
             FROM adaptation_internationale a
             JOIN oeuvre   o USING (id_titre)
             JOIN pays     p USING (id_pays)
             JOIN langues  l USING (id_langue)
-            WHERE titre_adapte % :mot
-            ORDER BY score DESC';
+            WHERE LOWER(unaccent(titre_adapte)) % LOWER(unaccent(:mot))
+            ORDER BY score DESC";
 
-        $parametre = [':mot', $param];
+        $parametre = [":mot", $param];
 
-        return $this->executionRequete($requete, $parametre);
+        $donnees = $this->executionRequete($requete, $parametre);
+
+        return $this->filtrerLevenshtein($donnees, $param, 'titre_adapte');
     }
 }
 ?>

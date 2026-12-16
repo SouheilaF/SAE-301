@@ -30,46 +30,6 @@ class Model_comparaison {
     }
 
 
-    
-    public function rechercher($type, $terme){
-
-        $terme = trim($terme);
-
-        if ($terme === ''){
-            throw new InvalidArgumentException(
-                "Le terme de recherche est vide."
-            );
-        }
-
-        $recherche = Model_recherche_approximative::getModel();
-
-        if ($type === 'film'){
-            $resultat = $recherche->rechercheOeuvre($terme);
-            $cle = 'id_titre';
-        } 
-        
-        elseif ($type === 'personne'){
-            $resultat = $recherche->recherchePersonne($terme);
-            $cle = 'id_personne';
-        } 
-
-        $entetes = $resultat[0];
-        $lignes = $resultat[1];
-
-        if (empty($lignes)){
-            throw new InvalidArgumentException(
-                "Aucun résultat trouvé pour : " . $terme
-            );
-        }
-
-        $position = array_search($cle, $entetes, true);
-
-        $premiereLigne = $lignes[0];
-
-        return $premiereLigne[$position];
-    }
-
-
 
     private function verifierFilms($id1, $id2){
 
@@ -86,13 +46,13 @@ class Model_comparaison {
                 AND nom_type = 'Film'
         ";
 
-        $rslt = $this->bd->prepare($sql);
+        $stmt = $this->bd->prepare($sql);
 
-        $rslt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $rslt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $rslt->execute();
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
 
-        if ((int) $rslt->fetchColumn() !== 2) {
+        if ((int) $stmt->fetchColumn() !== 2) {
             throw new InvalidArgumentException(
                 "Un ou plusieurs films sont introuvables."
             );
@@ -114,13 +74,13 @@ class Model_comparaison {
             AND   og2.id_titre = :id2
             ORDER BY g.nom_genre";
 
-        $rslt = $this->bd->prepare($sqlGenres);
+        $stmt = $this->bd->prepare($sqlGenres);
 
-        $rslt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $rslt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $rslt->execute();
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
 
-        $genres = $rslt->fetchAll();
+        $genres = $stmt->fetchAll();
 
         $sqlPersonnes = "SELECT DISTINCT p.id_personne,
                                          p.nom_complet
@@ -131,13 +91,13 @@ class Model_comparaison {
             AND   po2.id_titre = :id2
             ORDER BY p.nom_complet";
 
-        $rslt = $this->bd->prepare($sqlPersonnes);
+        $stmt = $this->bd->prepare($sqlPersonnes);
 
-        $rslt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $rslt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $rslt->execute();
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
 
-        $personnes = $rslt->fetchAll();
+        $personnes = $stmt->fetchAll();
 
         return [
             'genres' => $genres,
@@ -160,13 +120,13 @@ class Model_comparaison {
                 WHERE id_personne IN (:id1, :id2)
         ";
 
-        $rslt = $this->bd->prepare($sql);
+        $stmt = $this->bd->prepare($sql);
 
-        $rslt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $rslt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $rslt->execute();
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
 
-        if ($rslt->fetchColumn() != 2) {
+        if ($stmt->fetchColumn() != 2) {
             throw new InvalidArgumentException(
                 "Une ou plusieurs personnes sont introuvables."
             );
@@ -189,13 +149,13 @@ class Model_comparaison {
             AND   po2.id_personne = :id2
             ORDER BY o.date_sortie DESC NULLS LAST";
 
-        $rslt = $this->bd->prepare($sqlOeuvres);
+        $stmt = $this->bd->prepare($sqlOeuvres);
 
-        $rslt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $rslt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $rslt->execute();
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
 
-        $oeuvres = $rslt->fetchAll();
+        $oeuvres = $stmt->fetchAll();
 
         return ['oeuvres_communes' => $oeuvres];
     }

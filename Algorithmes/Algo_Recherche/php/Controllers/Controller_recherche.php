@@ -23,13 +23,13 @@ class Controller_recherche extends Controller {
             'resultat' => []
         ];
         
-        if (isset($_GET['filtre']) && isset($_GET['mot']) && trim($_GET['mot']) !== ""){
+        if (isset($_GET['type']) && isset($_GET['mot']) && trim($_GET['mot']) !== ""){
 
             $mot = trim($_GET['mot']);
 
-            $filtre = $_GET['filtre'];
+            $type = $_GET['type'];
 
-            $methode = "recherche" . $filtre;
+            $methode = "recherche" . $type;
             $data['resultat'] = $m->$methode($mot);
         }
         $this->render('recherche_resultats', $data);

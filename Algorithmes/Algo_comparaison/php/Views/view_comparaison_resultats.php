@@ -1,7 +1,7 @@
 <?php 
 
-require_once '/view_debut.php';
-require_once '/../Utils/affiche_requete.php';
+require_once __DIR__ . '/view_debut.php';
+require_once __DIR__ . '/../Utils/afficher_requete.php';
 
 if (isset($result, $type)) {
     afficherListe($title, $result, $type);
@@ -12,4 +12,4 @@ if (isset($result, $type)) {
     <a href="index.php?controller=comparaison&action=default"> <button>Nouvelle comparaison</button> </a>
 </p>
 
-<?php require_once '/view_fin.php'; ?>
+<?php require_once __DIR__ . '/view_fin.php'; ?>

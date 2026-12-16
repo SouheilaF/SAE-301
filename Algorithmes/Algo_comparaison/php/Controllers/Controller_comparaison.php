@@ -20,36 +20,22 @@ class Controller_comparaison extends Controller
             'title' => 'Comparaison'
         ];
 
-        if (!isset($_GET['type'], $_GET['element1'], $_GET['element2'])|| !is_string($_GET['type'])|| !is_string($_GET['element1'])|| !is_string($_GET['element2'])) {
-            $data['error_message'] = "Veuillez renseigner les deux éléments à comparer.";
-
-            $this->render('comparaison', $data);
-            return;
-        }
-
-        $type = $_GET['type'];
-        $terme1 = trim($_GET['element1']);
-        $terme2 = trim($_GET['element2']);
-
-        if (!in_array($type, ['film', 'personne'], true) || $terme1 === '' || $terme2 === '') {
-            $data['error_message'] = "Les paramètres de comparaison sont invalides.";
-
-            $this->render('comparaison', $data);
-            return;
-        }
 
         try {
 
             $m = Model_comparaison::getModel();
 
-            $id1 = $m->rechercher($type, $terme1);
-            $id2 = $m->rechercher($type, $terme2);
+            $type = $_GET['type'];
+            $id1 = $_GET['id1'];
+            $id2 = $_GET['id2'];
 
-            if ($type === 'film') {
+            if ($type === 'Oeuvre'){
 
                 $resultat = $m->comparerFilms($id1, $id2);
 
-            } elseif ($type === 'personne') {
+            } 
+            
+            elseif ($type === 'Personne'){
 
                 $resultat = $m->comparerPersonnes($id1, $id2);
 

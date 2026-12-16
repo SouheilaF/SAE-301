@@ -12,7 +12,7 @@ require_once __DIR__ . '/view_debut.php';
 
     <p>
         Choisissez ce que vous cherchez :
-        <Select name="filtre">
+        <Select name="type">
             <option value="" selected disabled> Choisir... </option>
             <option value="Personne">Personne</option>
             <option value="Oeuvre">Titre</option>

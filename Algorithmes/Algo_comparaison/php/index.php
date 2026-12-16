@@ -1,9 +1,10 @@
 <?php
 
 require_once __DIR__ . '/Models/Model_comparaison.php';
+require_once __DIR__ . '/Models/Model_recherche_approximative.php';
 require_once __DIR__ . '/Controllers/Controller.php';
 
-$controllers = ["comparaison"];
+$controllers = ["comparaison", "recherche"];
 $controller_default = "comparaison";
 
 

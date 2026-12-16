@@ -9,7 +9,7 @@ function afficherListe($titre, $resultats, $type){
     }
 
  
-    if ($type === 'film') {
+    if ($type === 'Oeuvre') {
 
         $genres = [];
         $personnes = [];
@@ -33,7 +33,7 @@ function afficherListe($titre, $resultats, $type){
         else {
             echo "<ul>";
             foreach ($genres as $genre) {
-                echo "<li>" . htmlspecialchars($genre['nom_genre'], ENT_QUOTES, 'UTF-8') . "</li>";
+                echo "<li>" . htmlspecialchars((string) $genre['nom_genre'], ENT_QUOTES, 'UTF-8') . "</li>";
             }
             echo "</ul>";
         }
@@ -50,14 +50,14 @@ function afficherListe($titre, $resultats, $type){
         else {
             echo "<ul>";
             foreach ($personnes as $personne) {
-                echo "<li>" . htmlspecialchars($personne['nom_complet'], ENT_QUOTES, 'UTF-8') . "</li>";
+                echo "<li>" . htmlspecialchars((string) $personne['nom_complet'], ENT_QUOTES, 'UTF-8') . "</li>";
             }
             echo "</ul>";
         }
     }
 
   
-    elseif ($type === 'personne') {
+    elseif ($type === 'Personne') {
 
         $oeuvres = [];
 
@@ -77,19 +77,46 @@ function afficherListe($titre, $resultats, $type){
             foreach ($oeuvres as $oeuvre){
 
                 echo "<li>";
-                echo "<p>" . htmlspecialchars($oeuvre['titre_original'], ENT_QUOTES, 'UTF-8') . "</p>";
+                echo "<p>" . htmlspecialchars((string) $oeuvre['titre_original'], ENT_QUOTES, 'UTF-8') . "</p>";
 
                 $dateSortie = 'Date inconnue';
                 if (isset($oeuvre['date_sortie'])) {
                     $dateSortie = $oeuvre['date_sortie'];
                 }
 
-                echo " (" . htmlspecialchars($oeuvre, ENT_QUOTES, 'UTF-8') . ")";
+                echo " (" . htmlspecialchars((string) $oeuvre, ENT_QUOTES, 'UTF-8') . ")";
 
-                echo " - " . htmlspecialchars($oeuvre['nom_type'], ENT_QUOTES, 'UTF-8');
+                echo " - " . htmlspecialchars((string) $oeuvre['nom_type'], ENT_QUOTES, 'UTF-8');
                 echo "</li>";
             }
             echo "</ul>";
         }
     }
 }
+
+function conversion_tableau ($donnees){
+
+    $a = "<table border=1>";
+    $a .= "<tr>";
+
+    foreach ($donnees[0] as $entete){
+        if ($entete != 'score'){
+            $a .= '<td style="padding : 20px;">' . $entete . '</td>';
+        }
+    }
+    $a .= "</tr>";
+
+    foreach ($donnees[1] as $ligne) {
+        $a .= "<tr>";
+        foreach ($ligne as $indice => $valeur) {
+            if ($donnees[0][$indice]  != 'score'){
+                $a .= '<td style="padding : 20px;">' . htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8') . '</td>';
+            }
+        }
+        $a .= "</tr>";
+    }
+    $a .= "</table>";
+    return $a;
+}
+
+?>
