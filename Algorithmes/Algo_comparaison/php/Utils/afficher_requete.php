@@ -13,6 +13,7 @@ function afficherListe($titre, $resultats, $type){
 
         $genres = [];
         $personnes = [];
+        $dates = [];
 
         if (isset($resultats['genres'])){
             $genres = $resultats['genres'];
@@ -20,6 +21,10 @@ function afficherListe($titre, $resultats, $type){
 
         if (isset($resultats['personnes'])){
             $personnes = $resultats['personnes'];
+        }
+
+        if (isset($resultats['dates'])){
+            $dates = $resultats['dates'];
         }
 
 
@@ -54,6 +59,30 @@ function afficherListe($titre, $resultats, $type){
             }
             echo "</ul>";
         }
+
+
+
+        echo "<h4>Difference de date</h4>";
+
+        if (empty($dates)) {
+            echo "<p>Information sur dates manquante</p>";
+        } 
+        
+        else {
+
+            $date1 = htmlspecialchars((string) $dates[0]['oeuvre1'], ENT_QUOTES, 'UTF-8');
+            $date2 = htmlspecialchars((string) $dates[0]['oeuvre2'], ENT_QUOTES, 'UTF-8'); 
+
+            if ($date1 > $date2){
+                $temp = $date1;
+                $date1 = $date2;
+                $date2 = $temp;
+            }
+
+            echo "<ul>";
+            echo "<li>" . htmlspecialchars((string) $dates[0]['difference'], ENT_QUOTES, 'UTF-8') . " ans ($date1 / $date2) </li>";
+            echo "</ul>";
+        }
     }
 
   
@@ -83,8 +112,6 @@ function afficherListe($titre, $resultats, $type){
                 if (isset($oeuvre['date_sortie'])) {
                     $dateSortie = $oeuvre['date_sortie'];
                 }
-
-                echo " (" . htmlspecialchars((string) $oeuvre, ENT_QUOTES, 'UTF-8') . ")";
 
                 echo " - " . htmlspecialchars((string) $oeuvre['nom_type'], ENT_QUOTES, 'UTF-8');
                 echo "</li>";

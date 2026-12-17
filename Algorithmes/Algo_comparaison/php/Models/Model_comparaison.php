@@ -6,6 +6,7 @@ class Model_comparaison {
 
     private $bd;
     private static $connexion = null;
+    private $rslt;
 
 
 
@@ -27,6 +28,10 @@ class Model_comparaison {
             self::$connexion = new self();
         }
         return self::$connexion;
+    }
+
+    public function getRslt (){
+        return $this->rslt;
     }
 
 
@@ -65,6 +70,7 @@ class Model_comparaison {
 
         $this->verifierFilms($id1, $id2);
 
+
         $sqlGenres = "SELECT DISTINCT g.id_genre,
                                       g.nom_genre
             FROM oeuvre_genre og1
@@ -81,6 +87,7 @@ class Model_comparaison {
         $stmt->execute();
 
         $genres = $stmt->fetchAll();
+
 
         $sqlPersonnes = "SELECT DISTINCT p.id_personne,
                                          p.nom_complet
@@ -99,9 +106,29 @@ class Model_comparaison {
 
         $personnes = $stmt->fetchAll();
 
-        return [
-            'genres' => $genres,
-            'personnes' => $personnes
+
+        $sqlDiffDateSortie = "SELECT o1.date_sortie AS oeuvre1,
+                                     o2.date_sortie AS oeuvre2,
+                                     GREATEST(o1.date_sortie, o2.date_sortie) - LEAST(o1.date_sortie, o2.date_sortie) AS difference
+            FROM oeuvre o1 
+            CROSS JOIN oeuvre o2
+            WHERE o1.id_titre = :id1
+            AND   o2.id_titre = :id2";
+
+        
+        $stmt = $this->bd->prepare($sqlDiffDateSortie);
+
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $dates = $stmt->fetchAll();
+
+
+        return $this->rslt = [
+            'genres'    => $genres,
+            'personnes' => $personnes,
+            'dates'     => $dates
         ];
     }
 
@@ -157,6 +184,6 @@ class Model_comparaison {
 
         $oeuvres = $stmt->fetchAll();
 
-        return ['oeuvres_communes' => $oeuvres];
+        return $this->rslt = ['oeuvres_communes' => $oeuvres];
     }
 }
