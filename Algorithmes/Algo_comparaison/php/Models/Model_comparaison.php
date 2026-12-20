@@ -1,7 +1,5 @@
 <?php
 
-require_once __DIR__ . '/Model_recherche_approximative.php';
-
 class Model_comparaison {
 
     private $bd;
@@ -13,11 +11,9 @@ class Model_comparaison {
     private function __construct(){
 
         $this->bd = new PDO("pgsql:host=localhost;dbname=test_cinetrackers", "postgres", "Test");
-
-
         $this->bd->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
         $this->bd->setAttribute( PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        
     }
 
 
@@ -30,15 +26,29 @@ class Model_comparaison {
         return self::$connexion;
     }
 
+
+
     public function getRslt (){
         return $this->rslt;
+    }
+
+
+    private function execution_requete($r, $id1, $id2){
+
+        $stmt = $this->bd->prepare($r);
+        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
+        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt;
+
     }
 
 
 
     private function verifierFilms($id1, $id2){
 
-        if ( $id1 === $id2){
+        if ($id1 === $id2){
             throw new InvalidArgumentException(
                 "Vous devez choisir deux films différents."
             );
@@ -51,11 +61,7 @@ class Model_comparaison {
                 AND nom_type = 'Film'
         ";
 
-        $stmt = $this->bd->prepare($sql);
-
-        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt =  $this->execution_requete($sql, $id1, $id2);
 
         if ((int) $stmt->fetchColumn() !== 2) {
             throw new InvalidArgumentException(
@@ -80,11 +86,8 @@ class Model_comparaison {
             AND   og2.id_titre = :id2
             ORDER BY g.nom_genre";
 
-        $stmt = $this->bd->prepare($sqlGenres);
-
-        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $stmt->execute();
+        
+        $stmt = $this->execution_requete($sqlGenres, $id1, $id2);
 
         $genres = $stmt->fetchAll();
 
@@ -98,11 +101,7 @@ class Model_comparaison {
             AND   po2.id_titre = :id2
             ORDER BY p.nom_complet";
 
-        $stmt = $this->bd->prepare($sqlPersonnes);
-
-        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt = $this->execution_requete($sqlPersonnes, $id1, $id2);
 
         $personnes = $stmt->fetchAll();
 
@@ -116,19 +115,44 @@ class Model_comparaison {
             AND   o2.id_titre = :id2";
 
         
-        $stmt = $this->bd->prepare($sqlDiffDateSortie);
-
-        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt = $this->execution_requete($sqlDiffDateSortie, $id1, $id2);
 
         $dates = $stmt->fetchAll();
+
+
+        $sqlEstAdulte = "SELECT o1.est_adulte AS oeuvre1,
+                                o2.est_adulte AS oeuvre2,
+                                o1.est_adulte = o2.est_adulte AS identiques
+            FROM oeuvre o1
+            CROSS JOIN oeuvre o2
+            WHERE o1.id_titre = :id1
+            AND   o2.id_titre = :id2;";
+
+        
+        $stmt = $this->execution_requete($sqlEstAdulte, $id1, $id2);
+
+        $adulte = $stmt->fetchAll();
+
+
+        $sqlDifferenceDuree = "SELECT o1.duree as oeuvre1,
+                                   o2.duree as oeuvre2,
+                                   GREATEST(o1.duree, o2.duree) - LEAST(o1.duree, o2.duree) AS difference
+            FROM oeuvre o1
+            CROSS JOIN oeuvre o2
+            WHERE o1.id_titre = :id1
+            AND   o2.id_titre = :id2";
+
+        $stmt = $this->execution_requete($sqlDifferenceDuree, $id1, $id2);
+
+        $duree = $stmt->fetchAll();
 
 
         return $this->rslt = [
             'genres'    => $genres,
             'personnes' => $personnes,
-            'dates'     => $dates
+            'dates'     => $dates,
+            'adulte'    => $adulte,
+            'duree'     => $duree
         ];
     }
 
@@ -136,7 +160,7 @@ class Model_comparaison {
 
     private function verifierPersonnes($id1, $id2){
 
-        if ((string) $id1 === (string) $id2) {
+        if ($id1 === $id2) {
             throw new InvalidArgumentException(
                 "Vous devez choisir deux personnes différentes."
             );
@@ -147,11 +171,7 @@ class Model_comparaison {
                 WHERE id_personne IN (:id1, :id2)
         ";
 
-        $stmt = $this->bd->prepare($sql);
-
-        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt = $this->execution_requete($sql, $id1, $id2);
 
         if ($stmt->fetchColumn() != 2) {
             throw new InvalidArgumentException(
@@ -176,11 +196,7 @@ class Model_comparaison {
             AND   po2.id_personne = :id2
             ORDER BY o.date_sortie DESC NULLS LAST";
 
-        $stmt = $this->bd->prepare($sqlOeuvres);
-
-        $stmt->bindValue(':id1', $id1, PDO::PARAM_STR);
-        $stmt->bindValue(':id2', $id2, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt = $this->execution_requete($sqlOeuvres, $id1, $id2);
 
         $oeuvres = $stmt->fetchAll();
 

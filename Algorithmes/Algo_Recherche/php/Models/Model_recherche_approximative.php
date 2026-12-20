@@ -39,7 +39,7 @@ class Model_recherche_approximative {
 
         $requete = $this->bd->prepare($r);
         if (! empty($parametre)){
-            $requete->bindValue($parametre[0], $parametre[1]);
+            $requete->bindValue($parametre[0], $parametre[1], PDO::PARAM_STR);
         }
         $requete->execute();
         $is_entete = null;
@@ -112,7 +112,7 @@ class Model_recherche_approximative {
     public function recherchePersonne($param){
 
         $requete = "SELECT DISTINCT *,
-                    similarity(LOWER(unaccent(nom_complet)), LOWER(unaccent(:mot))) AS score
+                                    similarity(LOWER(unaccent(nom_complet)), LOWER(unaccent(:mot))) AS score
             FROM personnes
             WHERE LOWER(unaccent(nom_complet)) % LOWER(unaccent(:mot))
             ORDER BY score DESC";
