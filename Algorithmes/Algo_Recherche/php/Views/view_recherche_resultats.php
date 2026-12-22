@@ -1,4 +1,5 @@
 <?php 
+// Affiche les résultats de la recherche sous forme de tableau.
 
 require_once __DIR__ . '/view_debut.php';
 require_once __DIR__ . '/../Utils/afficher_requete.php'; 

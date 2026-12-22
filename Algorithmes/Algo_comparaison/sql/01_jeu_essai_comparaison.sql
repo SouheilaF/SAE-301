@@ -1,51 +1,58 @@
-
--- Jeu d'essai autonome pour l'algorithme de comparaison CineTrackers.
+-- Jeu d'essai pour l'algorithme de comparaison
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE EXTENSION IF NOT EXISTS unaccent;
 
-CREATE TABLE personnes (
+DROP TABLE IF EXISTS PERSONNES,
+                     GENRE,
+                     TYPE_OEUVRE,
+                     OEUVRE,
+                     OEUVRE_GENRE,
+                     PERSONNE_PROFESSION,
+                     PERSONNE_OEUVRE CASCADE;
+
+CREATE TABLE PERSONNES (
     id_personne VARCHAR PRIMARY KEY,
     nom_complet VARCHAR NOT NULL
 );
 
-CREATE TABLE type_oeuvre (
+CREATE TABLE TYPE_OEUVRE (
     id_type  INTEGER PRIMARY KEY,
     nom_type VARCHAR UNIQUE NOT NULL
 );
 
-CREATE TABLE oeuvre (
+CREATE TABLE OEUVRE (
     id_titre       VARCHAR PRIMARY KEY,
     titre_original VARCHAR NOT NULL,
-    id_type        INTEGER NOT NULL REFERENCES type_oeuvre(id_type),
+    id_type        INTEGER NOT NULL REFERENCES TYPE_OEUVRE(id_type),
     date_sortie    INTEGER,
     date_fin       INTEGER,
     est_adulte     BOOLEAN,
     duree          INTEGER
 );
 
-CREATE TABLE genre (
+CREATE TABLE GENRE (
     id_genre  INTEGER PRIMARY KEY,
     nom_genre VARCHAR UNIQUE NOT NULL
 );
 
-CREATE TABLE oeuvre_genre (
-    id_titre VARCHAR NOT NULL REFERENCES oeuvre(id_titre) ON DELETE CASCADE,
-    id_genre INTEGER NOT NULL REFERENCES genre(id_genre),
+CREATE TABLE OEUVRE_GENRE (
+    id_titre VARCHAR NOT NULL REFERENCES OEUVRE(id_titre),
+    id_genre INTEGER NOT NULL REFERENCES GENRE(id_genre),
     PRIMARY KEY (id_titre, id_genre)
 );
 
-CREATE TABLE personne_oeuvre (
-    id_personne VARCHAR NOT NULL REFERENCES personnes(id_personne) ON DELETE CASCADE,
-    id_titre    VARCHAR NOT NULL REFERENCES oeuvre(id_titre)       ON DELETE CASCADE,
+CREATE TABLE PERSONNE_OEUVRE (
+    id_personne VARCHAR NOT NULL REFERENCES PERSONNES(id_personne),
+    id_titre    VARCHAR NOT NULL REFERENCES OEUVRE(id_titre),
     PRIMARY KEY (id_personne, id_titre)
 );
 
-INSERT INTO type_oeuvre VALUES
+INSERT INTO TYPE_OEUVRE VALUES
 (4, 'Film'),
 (2, 'Série télévisée');
 
-INSERT INTO genre VALUES
+INSERT INTO GENRE VALUES
 (1, 'Science-fiction'),
 (2, 'Action'),
 (3, 'Drame'),
@@ -54,7 +61,7 @@ INSERT INTO genre VALUES
 (7, 'Aventure'),
 (8, 'Fantastique');
 
-INSERT INTO personnes VALUES
+INSERT INTO PERSONNES VALUES
 ('nm0001', 'Christopher Nolan'),
 ('nm0002', 'Leonardo DiCaprio'),
 ('nm0003', 'Cillian Murphy'),
@@ -75,8 +82,7 @@ INSERT INTO personnes VALUES
 ('nm0018', 'Bryan Cranston'),
 ('nm0019', 'Aaron Paul');
 
-
-INSERT INTO oeuvre VALUES
+INSERT INTO OEUVRE VALUES
 ('tt0001', 'Inception', 4, 2010, NULL, FALSE, 148),
 ('tt0002', 'Interstellar', 4, 2014, NULL, FALSE, 169),
 ('tt0003', 'Oppenheimer', 4, 2023, NULL, FALSE, 180),
@@ -93,8 +99,7 @@ INSERT INTO oeuvre VALUES
 ('tt0014', 'Fight Club', 4, 1999, NULL, TRUE, 139),
 ('tt0015', 'Breaking Bad', 2, 2008, 2013, TRUE, 47);
 
-
-INSERT INTO oeuvre_genre VALUES
+INSERT INTO OEUVRE_GENRE VALUES
 ('tt0001', 1),
 ('tt0001', 4),
 ('tt0002', 1),
@@ -128,8 +133,8 @@ INSERT INTO oeuvre_genre VALUES
 ('tt0015', 3),
 ('tt0015', 4);
 
-INSERT INTO personne_oeuvre VALUES
--- Nolan et collaborateurs
+INSERT INTO PERSONNE_OEUVRE VALUES
+
 ('nm0001', 'tt0001'),
 ('nm0001', 'tt0002'),
 ('nm0001', 'tt0003'),
@@ -137,49 +142,35 @@ INSERT INTO personne_oeuvre VALUES
 ('nm0004', 'tt0001'),
 ('nm0004', 'tt0002'),
 ('nm0003', 'tt0003'),
-
--- Tarantino et collaborateurs
 ('nm0005', 'tt0004'),
 ('nm0005', 'tt0005'),
 ('nm0006', 'tt0004'),
 ('nm0006', 'tt0005'),
-
--- Matrix
 ('nm0007', 'tt0006'),
 ('nm0007', 'tt0007'),
 ('nm0008', 'tt0006'),
 ('nm0008', 'tt0007'),
-
--- Seigneur des Anneaux
 ('nm0009', 'tt0008'),
 ('nm0009', 'tt0009'),
 ('nm0010', 'tt0008'),
 ('nm0010', 'tt0009'),
-
--- Avengers
 ('nm0011', 'tt0010'),
 ('nm0011', 'tt0011'),
 ('nm0012', 'tt0010'),
 ('nm0012', 'tt0011'),
-
--- Dune
 ('nm0013', 'tt0012'),
 ('nm0013', 'tt0013'),
 ('nm0014', 'tt0012'),
 ('nm0014', 'tt0013'),
 ('nm0015', 'tt0012'),
 ('nm0015', 'tt0013'),
-
--- Fight Club
 ('nm0016', 'tt0014'),
 ('nm0017', 'tt0014'),
-
--- Breaking Bad
 ('nm0018', 'tt0015'),
 ('nm0019', 'tt0015');
 
 CREATE INDEX idx_oeuvre_genre_id_genre
-ON oeuvre_genre(id_genre);
+ON OEUVRE_GENRE(id_genre);
 
 CREATE INDEX idx_personne_oeuvre_id_titre
-ON personne_oeuvre(id_titre);
+ON PERSONNE_OEUVRE(id_titre);

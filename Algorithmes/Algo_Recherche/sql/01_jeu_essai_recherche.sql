@@ -1,14 +1,14 @@
--- Jeu d'essai autonome pour l'algorithme de recherche approximative CineTrackers
+-- Jeu d'essai pour l'algorithme de recherche approximative
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE EXTENSION IF NOT EXISTS unaccent;
 
-DROP TABLE IF EXISTS ADAPTATION_INTERNATIONALE CASCADE;
-DROP TABLE IF EXISTS OEUVRE CASCADE;
-DROP TABLE IF EXISTS PERSONNES CASCADE;
-DROP TABLE IF EXISTS TYPE_OEUVRE CASCADE;
-DROP TABLE IF EXISTS PAYS CASCADE;
-DROP TABLE IF EXISTS LANGUES CASCADE;
+DROP TABLE IF EXISTS ADAPTATION_INTERNATIONALE,
+                     OEUVRE,
+                     PERSONNES,
+                     TYPE_OEUVRE,
+                     PAYS,
+                     LANGUES CASCADE;
 
 CREATE TABLE PERSONNES (
     id_personne VARCHAR PRIMARY KEY,
@@ -77,7 +77,6 @@ INSERT INTO LANGUES VALUES
 ('ja','Japonais'), 
 ('pt','Portugais'), ('ko','Coréen');
 
--- 36 personnes pour tester les noms exacts, incomplets et mal orthographiés.
 INSERT INTO PERSONNES VALUES
 ('nm0001','Christopher Nolan',1970,NULL),
 ('nm0002','Leonardo DiCaprio',1974,NULL),
@@ -116,7 +115,6 @@ INSERT INTO PERSONNES VALUES
 ('nm0035','Bill Murray',1950,NULL),
 ('nm0036','Wes Anderson',1969,NULL);
 
--- 30 œuvres : films, séries et mini-séries.
 INSERT INTO OEUVRE VALUES
 ('tt0001','Inception',1,2010,NULL,FALSE,148),
 ('tt0002','Interstellar',1,2014,NULL,FALSE,169),
@@ -149,7 +147,6 @@ INSERT INTO OEUVRE VALUES
 ('tt0029','Breaking Bad',2,2008,2013,TRUE,NULL),
 ('tt0030','Chernobyl',3,2019,2019,TRUE,NULL);
 
--- 52 adaptations pour varier les titres, langues et pays.
 INSERT INTO ADAPTATION_INTERNATIONALE (id_titre,titre_adapte,id_pays,id_langue) VALUES
 ('tt0001','Origen','ES','es'), 
 ('tt0001','Inception','FR','en'), 

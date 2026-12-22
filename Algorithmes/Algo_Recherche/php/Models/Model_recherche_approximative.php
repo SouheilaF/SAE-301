@@ -1,6 +1,6 @@
-
 <?php
 
+// Recherche approximative des personnes, des œuvres et des adaptations internationales.
 class Model_recherche_approximative {
 
     private $bd;
@@ -18,8 +18,9 @@ class Model_recherche_approximative {
 
 
 
+    // Réutilise la même connexion pour éviter d'en créer plusieurs.
     public static function getModel(){
-        
+
         if (self::$connexion === null){
             self::$connexion = new self();
         }
@@ -46,6 +47,7 @@ class Model_recherche_approximative {
         $entete = [];
         $resultat = [];
 
+        // Récupère les noms des colonnes une seule fois.
         while ($ligne = $requete->fetch(PDO::FETCH_ASSOC)){
             if ($is_entete === null){
                 foreach($ligne as $c => $v){
@@ -53,6 +55,7 @@ class Model_recherche_approximative {
                 }
                 $is_entete = 1;
             }
+            // Transforme chaque ligne en tableau indexé.
             $provisoire = [];
             foreach ($ligne as $cle => $val){
                 $provisoire[] = $val;
@@ -68,7 +71,11 @@ class Model_recherche_approximative {
     private function filtrerLevenshtein($donnees, $mot, $colonne){
 
         $indice = array_search($colonne, $donnees[0]);
+        
+        // Retire les accents et met le texte en minuscules pour la comparaison.
         $mot = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $mot));
+
+        // Fixe la tolérance à un quart de la longueur du mot, arrondi à l'entier inférieur.
         $tolerance = intdiv(mb_strlen($mot), 4);
         $resultats = [];
 
@@ -85,6 +92,7 @@ class Model_recherche_approximative {
             }
         }
 
+        // Trie les résultats par distance croissante.
         for ($i = 0; $i < count($resultats); $i++) {
 
             for ($j = $i + 1; $j < count($resultats); $j++) {
@@ -111,6 +119,7 @@ class Model_recherche_approximative {
 
     public function recherchePersonne($param){
 
+        // Recherche les noms similaires sans tenir compte des accents ni des majuscules.
         $requete = "SELECT DISTINCT *,
                                     similarity(LOWER(unaccent(nom_complet)), LOWER(unaccent(:mot))) AS score
             FROM personnes

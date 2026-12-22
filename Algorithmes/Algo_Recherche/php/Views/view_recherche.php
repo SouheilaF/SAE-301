@@ -1,4 +1,5 @@
 <?php
+// Affiche le formulaire de recherche.
 require_once __DIR__ . '/view_debut.php';
 ?>
 
@@ -7,6 +8,7 @@ require_once __DIR__ . '/view_debut.php';
 
 <form method="GET" action="index.php">
 
+    <!-- Indique le contrôleur et l'action à appeler -->
     <input type="hidden" name="controller" value="recherche">
     <input type="hidden" name="action" value="rechercher">
 

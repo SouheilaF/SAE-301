@@ -1,11 +1,11 @@
-<?php 
+<?php
+// Affiche la page de comparaison de deux éléments et permet de les sélectionner.
 
 require_once __DIR__ . '/view_debut.php';
 
 ?>
 
 <h2>Comparer deux éléments</h2>
-
 
 <?php if (!empty($error_message)): ?>
 
@@ -14,9 +14,6 @@ require_once __DIR__ . '/view_debut.php';
     </p>
 
 <?php endif; ?>
-
-
-
 
 <p>
     Type de comparaison :
@@ -41,7 +38,6 @@ require_once __DIR__ . '/view_debut.php';
 
 <div id="resultats2"></div>
 
-
 <form method="GET" action="index.php">
 
     <input type="hidden" name="controller" value="comparaison">
@@ -64,13 +60,10 @@ require_once __DIR__ . '/view_debut.php';
 
 </form>
 
-
-
-
 <script>
     let bouton1 = document.getElementById('bouton1');
     let bouton2 = document.getElementById('bouton2');
-    
+
     let input1 = document.getElementById('element1');
     let input2 = document.getElementById('element2');
 
@@ -82,16 +75,16 @@ require_once __DIR__ . '/view_debut.php';
 
     let typeS = document.getElementById('type');
     let recup = document.getElementById('recup');
-    
+
+    // Met à jour le type de comparaison envoyé par le formulaire.
     typeS.addEventListener('change', function(){
         recup.value = typeS.value;
     });
 
-
-
     bouton1.addEventListener('click', function(){
         let type = document.getElementById('type').value;
         let saisie1 = input1.value;
+        // Récupère les résultats de la recherche sans recharger la page.
         fetch("index.php?controller=recherche&action=rechercher&type=" + type + "&mot=" + saisie1)
             .then(response => response.text())
             .then(resultat => {
@@ -99,6 +92,7 @@ require_once __DIR__ . '/view_debut.php';
 
                 let lignes = document.querySelectorAll('#resultats1 tr');
 
+                // Commence à la deuxième ligne pour ignorer l'en-tête du tableau.
                 for (let i = 1; i < lignes.length; i++) {
                     lignes[i].addEventListener('mouseover', function(event){
                         event.currentTarget.style.backgroundColor = 'grey';
@@ -108,6 +102,7 @@ require_once __DIR__ . '/view_debut.php';
                         event.currentTarget.style.backgroundColor = null;
                     });
 
+                    // Récupère l'identifiant et le nom de l'élément sélectionné.
                     lignes[i].addEventListener('click', function(event){
                         recup1.value = lignes[i].children[0].textContent;
                         elem1.value = lignes[i].children[1].textContent;
@@ -143,7 +138,6 @@ require_once __DIR__ . '/view_debut.php';
                 }
             });
     });
-    
 
     let lignes = document.querySelectorAll('tr');
 
@@ -152,10 +146,6 @@ require_once __DIR__ . '/view_debut.php';
             event.target.style.backgroundColor = 'grey';
         });
     }
-
-    
-
-    
 
 </script>
 

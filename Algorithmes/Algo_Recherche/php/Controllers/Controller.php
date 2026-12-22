@@ -1,10 +1,12 @@
 <?php
 
+// Classe de base des contrôleurs, chargée de lancer les actions et d'afficher les vues.
 abstract class Controller {
 
 
     public function __construct(){
 
+        // Lance l'action demandée si elle existe, sinon lance l'action par défaut.
         if(isset($_GET['action']) && method_exists($this, "action_" . $_GET["action"]) ){
             $action = "action_" . $_GET["action"];
             $this->$action();
@@ -21,6 +23,7 @@ abstract class Controller {
 
     protected function render($vue, $data = []){
 
+        // Transforme les clés du tableau en variables utilisables dans la vue.
         extract($data);
 
         $nom_fichier = "Views/view_" . $vue . '.php';
@@ -46,7 +49,4 @@ abstract class Controller {
         die();
     }
 }
-
-
-
 ?>

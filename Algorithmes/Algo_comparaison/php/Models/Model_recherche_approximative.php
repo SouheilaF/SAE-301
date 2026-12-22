@@ -1,5 +1,6 @@
 <?php
 
+// Recherche approximative des personnes et des œuvres.
 class Model_recherche_approximative {
 
     private $bd;
@@ -17,8 +18,9 @@ class Model_recherche_approximative {
 
 
 
+    // Réutilise la même connexion pour éviter d'en créer plusieurs.
     public static function getModel(){
-        
+
         if (self::$connexion === null){
             self::$connexion = new self();
         }
@@ -38,13 +40,14 @@ class Model_recherche_approximative {
 
         $requete = $this->bd->prepare($r);
         if (! empty($parametre)){
-            $requete->bindValue($parametre[0], $parametre[1]);
+            $requete->bindValue($parametre[0], $parametre[1], PDO::PARAM_STR);
         }
         $requete->execute();
         $is_entete = null;
         $entete = [];
         $resultat = [];
 
+        // Récupère les noms des colonnes une seule fois.
         while ($ligne = $requete->fetch(PDO::FETCH_ASSOC)){
             if ($is_entete === null){
                 foreach($ligne as $c => $v){
@@ -52,6 +55,7 @@ class Model_recherche_approximative {
                 }
                 $is_entete = 1;
             }
+            // Transforme chaque ligne en tableau indexé.
             $provisoire = [];
             foreach ($ligne as $cle => $val){
                 $provisoire[] = $val;
@@ -67,7 +71,11 @@ class Model_recherche_approximative {
     private function filtrerLevenshtein($donnees, $mot, $colonne){
 
         $indice = array_search($colonne, $donnees[0]);
+
+        // Retire les accents et met le texte en minuscules pour la comparaison.
         $mot = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $mot));
+
+        // Fixe la tolérance à un quart de la longueur du mot, arrondi à l'entier inférieur.
         $tolerance = intdiv(mb_strlen($mot), 4);
         $resultats = [];
 
@@ -84,6 +92,7 @@ class Model_recherche_approximative {
             }
         }
 
+        // Trie les résultats par distance croissante.
         for ($i = 0; $i < count($resultats); $i++) {
 
             for ($j = $i + 1; $j < count($resultats); $j++) {
@@ -110,8 +119,9 @@ class Model_recherche_approximative {
 
     public function recherchePersonne($param){
 
+        // Recherche les noms similaires sans tenir compte des accents ni des majuscules.
         $requete = "SELECT DISTINCT *,
-                    similarity(LOWER(unaccent(nom_complet)), LOWER(unaccent(:mot))) AS score
+                                    similarity(LOWER(unaccent(nom_complet)), LOWER(unaccent(:mot))) AS score
             FROM personnes
             WHERE LOWER(unaccent(nom_complet)) % LOWER(unaccent(:mot))
             ORDER BY score DESC";
@@ -145,30 +155,6 @@ class Model_recherche_approximative {
         $donnees = $this->executionRequete($requete, $parametre);
 
         return $this->filtrerLevenshtein($donnees, $param, 'titre_original');
-    }
-
-
-
-    public function rechercheAdaptation($param){
-
-        $requete = "SELECT DISTINCT o.id_titre, 
-                                    o.titre_original,
-                                    a.titre_adapte, 
-                                    p.nom_pays, 
-                                    l.nom_langue, 
-                                    similarity(LOWER(unaccent(titre_adapte)), LOWER(unaccent(:mot))) AS score
-            FROM adaptation_internationale a
-            JOIN oeuvre   o USING (id_titre)
-            JOIN pays     p USING (id_pays)
-            JOIN langues  l USING (id_langue)
-            WHERE LOWER(unaccent(titre_adapte)) % LOWER(unaccent(:mot))
-            ORDER BY score DESC";
-
-        $parametre = [":mot", $param];
-
-        $donnees = $this->executionRequete($requete, $parametre);
-
-        return $this->filtrerLevenshtein($donnees, $param, 'titre_adapte');
     }
 }
 ?>

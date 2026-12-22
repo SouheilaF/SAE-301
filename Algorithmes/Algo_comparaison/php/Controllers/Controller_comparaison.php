@@ -1,12 +1,13 @@
-
 <?php
+
+// Contrôleur chargé de la page de comparaison et de ses résultats.
 
 require_once __DIR__ . '/Controller.php';
 
-class Controller_comparaison extends Controller
-{
-    public function action_default()
-    {
+class Controller_comparaison extends Controller {
+
+    public function action_default(){
+
         $data = [
             'title' => 'Comparaison'
         ];
@@ -14,8 +15,7 @@ class Controller_comparaison extends Controller
         $this->render('comparaison', $data);
     }
 
-    public function action_comparer()
-    {
+    public function action_comparer(){
         $data = [
             'title' => 'Comparaison'
         ];
@@ -35,7 +35,7 @@ class Controller_comparaison extends Controller
                 $resultat = $m->getRslt();
 
             } 
-            
+
             elseif ($type === 'Personne'){
 
                 $m->comparerPersonnes($id1, $id2);
@@ -54,16 +54,17 @@ class Controller_comparaison extends Controller
             $this->render('comparaison_resultats', $data);
 
         } 
-        
-        catch (InvalidArgumentException $e) {
+
+        catch (InvalidArgumentException $e){
 
             $data['error_message'] = $e->getMessage();
             $this->render('comparaison', $data);
 
         } 
-        
-        catch (PDOException $e) {
 
+        catch (PDOException $e){
+
+            // Enregistre le détail de l'erreur dans les journaux du serveur.
             error_log("Erreur SQL comparaison : " . $e->getMessage());
             $data['error_message'] = "Une erreur est survenue lors de la comparaison.";
             $this->render('comparaison', $data);

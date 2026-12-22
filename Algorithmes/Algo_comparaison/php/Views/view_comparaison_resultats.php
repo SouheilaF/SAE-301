@@ -1,4 +1,5 @@
-<?php 
+<?php
+// Affiche les résultats de la comparaison et permet d'en lancer une nouvelle.
 
 require_once __DIR__ . '/view_debut.php';
 require_once __DIR__ . '/../Utils/afficher_requete.php';

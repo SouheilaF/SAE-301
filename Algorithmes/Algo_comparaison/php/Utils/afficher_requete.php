@@ -1,5 +1,7 @@
 <?php
 
+// Affiche les résultats communs entre deux œuvres ou deux personnes.
+
 function afficherListe($titre, $resultats, $type){
     echo "<h3>$titre</h3>";
 
@@ -8,7 +10,7 @@ function afficherListe($titre, $resultats, $type){
         return;
     }
 
- 
+
     if ($type === 'Oeuvre'){
 
         $genres = [];
@@ -44,10 +46,11 @@ function afficherListe($titre, $resultats, $type){
         if (empty($genres)) {
             echo "<p>Aucun genre commun.</p>";
         } 
-        
+
         else {
             echo "<ul>";
             foreach ($genres as $genre){
+                // Évite que les caractères spéciaux soient interprétés comme du HTML.
                 echo "<li>" . htmlspecialchars((string) $genre['nom_genre'], ENT_QUOTES, 'UTF-8') . "</li>";
             }
             echo "</ul>";
@@ -61,7 +64,7 @@ function afficherListe($titre, $resultats, $type){
             echo "<p>Aucune personne commune.</p>";
 
         } 
-        
+
         else {
             echo "<ul>";
             foreach ($personnes as $personne){
@@ -77,12 +80,13 @@ function afficherListe($titre, $resultats, $type){
         if (empty($dates)) {
             echo "<p>Information sur dates manquante</p>";
         } 
-        
+
         else {
 
             $date1 = htmlspecialchars((string) $dates[0]['oeuvre1'], ENT_QUOTES, 'UTF-8');
             $date2 = htmlspecialchars((string) $dates[0]['oeuvre2'], ENT_QUOTES, 'UTF-8'); 
 
+            // Place la date la plus ancienne en premier.
             if ($date1 > $date2){
                 $temp = $date1;
                 $date1 = $date2;
@@ -124,7 +128,7 @@ function afficherListe($titre, $resultats, $type){
         if (empty($duree)){
             echo "<p>Information sur durée manquante</p>";
         } 
-        
+
         else {
 
             $duree1 = htmlspecialchars((string) $duree[0]['oeuvre1'], ENT_QUOTES, 'UTF-8');
@@ -142,7 +146,7 @@ function afficherListe($titre, $resultats, $type){
         }
     }
 
-  
+
     elseif ($type === 'Personne'){
 
         $oeuvres = [];
@@ -157,7 +161,7 @@ function afficherListe($titre, $resultats, $type){
         if (empty($oeuvres)){
             echo "<p>Aucune œuvre commune.</p>";
         } 
-        
+
         else {
             echo "<ul>";
             foreach ($oeuvres as $oeuvre){
@@ -177,30 +181,4 @@ function afficherListe($titre, $resultats, $type){
         }
     }
 }
-
-function conversion_tableau ($donnees){
-
-    $a = "<table border=1>";
-    $a .= "<tr>";
-
-    foreach ($donnees[0] as $entete){
-        if ($entete != 'score'){
-            $a .= '<td style="padding : 20px;">' . $entete . '</td>';
-        }
-    }
-    $a .= "</tr>";
-
-    foreach ($donnees[1] as $ligne){
-        $a .= "<tr>";
-        foreach ($ligne as $indice => $valeur){
-            if ($donnees[0][$indice]  != 'score'){
-                $a .= '<td style="padding : 20px;">' . htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8') . '</td>';
-            }
-        }
-        $a .= "</tr>";
-    }
-    $a .= "</table>";
-    return $a;
-}
-
 ?>

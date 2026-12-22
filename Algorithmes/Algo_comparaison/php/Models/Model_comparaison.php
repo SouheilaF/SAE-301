@@ -1,5 +1,6 @@
 <?php
 
+// Compare deux films ou deux personnes à partir des données de la base.
 class Model_comparaison {
 
     private $bd;
@@ -13,11 +14,12 @@ class Model_comparaison {
         $this->bd = new PDO("pgsql:host=localhost;dbname=test_cinetrackers", "postgres", "Test");
         $this->bd->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $this->bd->setAttribute( PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-        
+
     }
 
 
 
+    // Réutilise la même connexion pour éviter d'en créer plusieurs.
     public static function getModel(){
 
         if (self::$connexion === null) {
@@ -46,6 +48,7 @@ class Model_comparaison {
 
 
 
+    // Vérifie que les deux identifiants correspondent à des films différents.
     private function verifierFilms($id1, $id2){
 
         if ($id1 === $id2){
@@ -77,6 +80,7 @@ class Model_comparaison {
         $this->verifierFilms($id1, $id2);
 
 
+        // Recherche les genres communs aux deux films.
         $sqlGenres = "SELECT DISTINCT g.id_genre,
                                       g.nom_genre
             FROM oeuvre_genre og1
@@ -86,12 +90,13 @@ class Model_comparaison {
             AND   og2.id_titre = :id2
             ORDER BY g.nom_genre";
 
-        
+
         $stmt = $this->execution_requete($sqlGenres, $id1, $id2);
 
         $genres = $stmt->fetchAll();
 
 
+        // Recherche les personnes ayant participé aux deux films.
         $sqlPersonnes = "SELECT DISTINCT p.id_personne,
                                          p.nom_complet
             FROM personne_oeuvre po1
@@ -106,6 +111,7 @@ class Model_comparaison {
         $personnes = $stmt->fetchAll();
 
 
+        // Soustrait la plus petite date de sortie à la plus grande.
         $sqlDiffDateSortie = "SELECT o1.date_sortie AS oeuvre1,
                                      o2.date_sortie AS oeuvre2,
                                      GREATEST(o1.date_sortie, o2.date_sortie) - LEAST(o1.date_sortie, o2.date_sortie) AS difference
@@ -114,7 +120,7 @@ class Model_comparaison {
             WHERE o1.id_titre = :id1
             AND   o2.id_titre = :id2";
 
-        
+
         $stmt = $this->execution_requete($sqlDiffDateSortie, $id1, $id2);
 
         $dates = $stmt->fetchAll();
@@ -128,7 +134,7 @@ class Model_comparaison {
             WHERE o1.id_titre = :id1
             AND   o2.id_titre = :id2;";
 
-        
+
         $stmt = $this->execution_requete($sqlEstAdulte, $id1, $id2);
 
         $adulte = $stmt->fetchAll();
@@ -158,6 +164,7 @@ class Model_comparaison {
 
 
 
+    // Vérifie que les deux identifiants correspondent à des personnes différentes.
     private function verifierPersonnes($id1, $id2){
 
         if ($id1 === $id2) {
@@ -184,6 +191,7 @@ class Model_comparaison {
     {
         $this->verifierPersonnes($id1, $id2);
 
+        // Recherche les œuvres auxquelles les deux personnes ont participé.
         $sqlOeuvres = "SELECT DISTINCT o.id_titre,
                                        o.titre_original,
                                        o.date_sortie,
